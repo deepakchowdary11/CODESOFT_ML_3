@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RetentionIQ - Customer Retention Analytics</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <!-- Plotly.js CDN -->
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-chart-line-up logo-icon"></i>
+                    <span>Retention<span class="logo-highlight">IQ</span></span>
+                </div>
+                <div class="tagline">Customer Retention Analytics</div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="#" class="menu-item active" data-tab="overview">
+                    <i class="fa-solid fa-gauge"></i> Executive Overview
+                </a>
+                <a href="#" class="menu-item" data-tab="explorer">
+                    <i class="fa-solid fa-users"></i> Customer Explorer
+                </a>
+                <a href="#" class="menu-item" data-tab="analytics">
+                    <i class="fa-solid fa-chart-pie"></i> Churn Analytics
+                </a>
+                <a href="#" class="menu-item" data-tab="predictor">
+                    <i class="fa-solid fa-brain"></i> Risk Prediction Center
+                </a>
+                <a href="#" class="menu-item" data-tab="insights">
+                    <i class="fa-solid fa-lightbulb"></i> Business Insights
+                </a>
+                <a href="#" class="menu-item" data-tab="performance">
+                    <i class="fa-solid fa-gears"></i> Model Performance
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">SI</div>
+                    <div class="user-info">
+                        <div class="user-name">Student Intern</div>
+                        <div class="user-role">Risk Analytics Project</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header Bar -->
+            <header class="top-bar">
+                <div class="page-title-container">
+                    <h1 id="page-title">Executive Overview</h1>
+                    <p id="page-subtitle" class="text-muted">High-level customer metrics and churn summary</p>
+                </div>
+                <div class="data-source-badge">
+                    <i class="fa-solid fa-database"></i>
+                    <span>Dataset: Churn_Modelling.csv (10k Rows)</span>
+                </div>
+            </header>
+            
+            <!-- Tab Contents -->
+            <div class="content-body">
+                
+                <!-- 1. Executive Overview Tab -->
+                <section id="tab-overview" class="tab-panel active">
+                    <!-- KPI Cards Grid -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-icon-wrapper bg-blue">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <div class="kpi-content">
+                                <span class="kpi-label">Total Customers</span>
+                                <h3 class="kpi-value" id="kpi-total">10,000</h3>
+                                <span class="kpi-subtext">Active & inactive accounts</span>
+                            </div>
+                        </div>
+                        
+                        <div class="kpi-card">
+                            <div class="kpi-icon-wrapper bg-red">
+                                <i class="fa-solid fa-user-xmark"></i>
+                            </div>
+                            <div class="kpi-content">
+                                <span class="kpi-label">Churn Rate</span>
+                                <h3 class="kpi-value text-danger" id="kpi-churn-rate">20.37%</h3>
+                                <span class="kpi-subtext" id="kpi-churn-count">2,037 total churned</span>
+                            </div>
+                        </div>
+                        
+                        <div class="kpi-card">
+                            <div class="kpi-icon-wrapper bg-green">
+                                <i class="fa-solid fa-user-check"></i>
+                            </div>
+                            <div class="kpi-content">
+                                <span class="kpi-label">Active Members</span>
+                                <h3 class="kpi-value text-success" id="kpi-active">51.51%</h3>
+                                <span class="kpi-subtext" id="kpi-active-count">5,151 active members</span>
+                            </div>
+                        </div>
+                        
+                        <div class="kpi-card">
+                            <div class="kpi-icon-wrapper bg-orange">
+                                <i class="fa-solid fa-credit-card"></i>
+                            </div>
+                            <div class="kpi-content">
+                                <span class="kpi-label">Avg Credit Score</span>
+                                <h3 class="kpi-value" id="kpi-credit">650.5</h3>
+                                <span class="kpi-subtext">Fair to good credit tier</span>
+                            </div>
+                        </div>
+                        
+                        <div class="kpi-card">
+                            <div class="kpi-icon-wrapper bg-purple">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                            <div class="kpi-content">
+                                <span class="kpi-label">Avg Account Balance</span>
+                                <h3 class="kpi-value" id="kpi-balance">$76,485.89</h3>
+                                <span class="kpi-subtext">In-account deposits</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Overview Summary & Best Model Alert -->
+                    <div class="overview-layout">
+                        <div class="card grid-2-3">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-briefcase"></i> Project Overview</h3>
+                            </div>
+                            <div class="card-body">
+                                <p>RetentionIQ is built using the bank customer churn prediction dataset to analyze why customers are leaving, identify key segments of customers who are at risk, and enable bank managers to test churn probabilities on manual customer files.</p>
+                                <p>This dashboard is developed utilizing standard machine learning pipelines including data scrubbing, exploratory statistical modeling, custom business-focused feature engineering, and model serialization of gradient boosted classifier models.</p>
+                                <div class="project-tags">
+                                    <span class="badge badge-outline">Logistic Regression</span>
+                                    <span class="badge badge-outline">Random Forest</span>
+                                    <span class="badge badge-outline">Gradient Boosting</span>
+                                    <span class="badge badge-outline">XGBoost</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card grid-1-3 bg-light-blue border-blue">
+                            <div class="card-header border-none">
+                                <h3 class="text-blue"><i class="fa-solid fa-circle-check"></i> ML Pipeline Active</h3>
+                            </div>
+                            <div class="card-body">
+                                <p>The machine learning pipeline has evaluated all candidate models. The best performing classifier model is loaded and actively backing predictions:</p>
+                                <div class="active-model-box">
+                                    <div class="active-model-title" id="active-model-name">Gradient Boosting</div>
+                                    <div class="active-model-status"><span class="status-dot green"></span> Live REST API</div>
+                                </div>
+                                <p class="text-xs text-muted" style="margin-top: 12px;">Model evaluated using Stratified 5-Fold metrics to ensure generalizability.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 2. Customer Explorer Tab -->
+                <section id="tab-explorer" class="tab-panel">
+                    <!-- Filters Panel -->
+                    <div class="card filter-panel">
+                        <div class="filter-grid">
+                            <div class="filter-group">
+                                <label for="filter-search"><i class="fa-solid fa-magnifying-glass"></i> Search Customer</label>
+                                <input type="text" id="filter-search" placeholder="Search by Surname or ID...">
+                            </div>
+                            <div class="filter-group">
+                                <label for="filter-geography">Geography</label>
+                                <select id="filter-geography">
+                                    <option value="">All Regions</option>
+                                    <option value="France">France</option>
+                                    <option value="Germany">Germany</option>
+                                    <option value="Spain">Spain</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="filter-gender">Gender</label>
+                                <select id="filter-gender">
+                                    <option value="">All Genders</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Male">Male</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="filter-age-group">Age Group</label>
+                                <select id="filter-age-group">
+                                    <option value="">All Ages</option>
+                                    <option value="<30">Under 30</option>
+                                    <option value="30-40">30 - 40</option>
+                                    <option value="41-50">41 - 50</option>
+                                    <option value="51-60">51 - 60</option>
+                                    <option value="60+">60 and Above</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="filter-risk-level">Risk Level</label>
+                                <select id="filter-risk-level">
+                                    <option value="">All Risk Tiers</option>
+                                    <option value="Low">Low Risk (&lt;20%)</option>
+                                    <option value="Medium">Medium Risk (20-50%)</option>
+                                    <option value="High">High Risk (&ge;50%)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="filter-actions">
+                            <button id="btn-reset-filters" class="btn btn-outline"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            <button id="btn-apply-filters" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Apply Filters</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Table Card -->
+                    <div class="card table-card">
+                        <div class="card-header table-header">
+                            <div>
+                                <h3 style="margin:0;"><i class="fa-solid fa-list"></i> Customer Registry</h3>
+                                <span class="text-xs text-muted" id="table-results-count">Showing 10 of 10000 records</span>
+                            </div>
+                            <div class="table-legend">
+                                <span class="legend-item"><span class="badge badge-success">Low</span> &lt;20% Prob</span>
+                                <span class="legend-item"><span class="badge badge-warning">Medium</span> 20-50% Prob</span>
+                                <span class="legend-item"><span class="badge badge-danger">High</span> &ge;50% Prob</span>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table" id="customer-table">
+                                <thead>
+                                    <tr>
+                                        <th>Customer ID</th>
+                                        <th>Surname</th>
+                                        <th>Credit Score</th>
+                                        <th>Geography</th>
+                                        <th>Gender</th>
+                                        <th>Age</th>
+                                        <th>Tenure</th>
+                                        <th>Balance</th>
+                                        <th>Products</th>
+                                        <th>Active?</th>
+                                        <th>Salary</th>
+                                        <th>ML Churn Prob</th>
+                                        <th>Risk Category</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Pagination -->
+                        <div class="pagination">
+                            <button id="btn-prev-page" class="btn btn-pagination" disabled><i class="fa-solid fa-angle-left"></i> Prev</button>
+                            <span class="page-indicator" id="page-indicator">Page 1 of 1</span>
+                            <button id="btn-next-page" class="btn btn-pagination">Next <i class="fa-solid fa-angle-right"></i></button>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 3. Churn Analytics Tab -->
+                <section id="tab-analytics" class="tab-panel">
+                    <div class="analytics-row">
+                        <!-- Chart Card 1 -->
+                        <div class="card chart-card-half">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-chart-pie"></i> Customer Distribution (Exited vs Retained)</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="chart-distribution" class="plotly-chart"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Chart Card 2 -->
+                        <div class="card chart-card-half">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-earth-europe"></i> Churn Rate by Geography</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="chart-geography" class="plotly-chart"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-row">
+                        <!-- Chart Card 3 -->
+                        <div class="card chart-card-half">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-venus-mars"></i> Churn Rate by Gender</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="chart-gender" class="plotly-chart"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Chart Card 4 -->
+                        <div class="card chart-card-half">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-cake-candles"></i> Churn Rate by Age Group</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="chart-age" class="plotly-chart"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-row">
+                        <!-- Chart Card 5 -->
+                        <div class="card chart-card-half">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-boxes-stacked"></i> Churn Rate by Product Count</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="chart-products" class="plotly-chart"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Chart Card 6 -->
+                        <div class="card chart-card-half">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-toggle-on"></i> Churn Rate by Activity Status</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="chart-activity" class="plotly-chart"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 4. Risk Prediction Center Tab -->
+                <section id="tab-predictor" class="tab-panel">
+                    <div class="predictor-layout">
+                        <!-- Inputs Panel -->
+                        <div class="card grid-3-5">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-sliders"></i> Enter Customer Attributes</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="prediction-form" class="prediction-form">
+                                    <div class="form-row">
+                                        <div class="form-group half">
+                                            <label for="pred-credit-score">Credit Score (300 - 850)</label>
+                                            <input type="number" id="pred-credit-score" value="650" min="300" max="850" required>
+                                            <input type="range" id="range-credit-score" min="300" max="850" value="650" class="slider-sync">
+                                        </div>
+                                        <div class="form-group half">
+                                            <label for="pred-age">Age (18 - 100)</label>
+                                            <input type="number" id="pred-age" value="40" min="18" max="100" required>
+                                            <input type="range" id="range-age" min="18" max="100" value="40" class="slider-sync">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-row">
+                                        <div class="form-group half">
+                                            <label for="pred-geography">Geography</label>
+                                            <select id="pred-geography" required>
+                                                <option value="France">France</option>
+                                                <option value="Germany">Germany</option>
+                                                <option value="Spain">Spain</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group half">
+                                            <label for="pred-gender">Gender</label>
+                                            <select id="pred-gender" required>
+                                                <option value="Female">Female</option>
+                                                <option value="Male">Male</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-row">
+                                        <div class="form-group half">
+                                            <label for="pred-balance">Account Balance ($)</label>
+                                            <input type="number" id="pred-balance" value="50000.00" min="0" step="0.01" required>
+                                        </div>
+                                        <div class="form-group half">
+                                            <label for="pred-estimated-salary">Estimated Salary ($)</label>
+                                            <input type="number" id="pred-estimated-salary" value="75000.00" min="0" step="0.01" required>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-row">
+                                        <div class="form-group third">
+                                            <label for="pred-products">Num of Products</label>
+                                            <select id="pred-products" required>
+                                                <option value="1">1 Product</option>
+                                                <option value="2">2 Products</option>
+                                                <option value="3">3 Products</option>
+                                                <option value="4">4 Products</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group third">
+                                            <label for="pred-tenure">Tenure (Years)</label>
+                                            <select id="pred-tenure" required>
+                                                <option value="0">0</option>
+                                                <option value="1">1</option>
+                                                <option value="2">2</option>
+                                                <option value="3">3</option>
+                                                <option value="4">4</option>
+                                                <option value="5" selected>5</option>
+                                                <option value="6">6</option>
+                                                <option value="7">7</option>
+                                                <option value="8">8</option>
+                                                <option value="9">9</option>
+                                                <option value="10">10</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group third">
+                                            <label for="pred-has-card">Has Credit Card?</label>
+                                            <select id="pred-has-card" required>
+                                                <option value="1">Yes</option>
+                                                <option value="0">No</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-row">
+                                        <div class="form-group full">
+                                            <label for="pred-active-member">Is Active Bank Member?</label>
+                                            <select id="pred-active-member" required>
+                                                <option value="1">Active Member</option>
+                                                <option value="0" selected>Inactive Member</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-primary btn-block" id="btn-predict">
+                                        <i class="fa-solid fa-calculator"></i> Calculate Churn Risk
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <!-- Outputs Panel -->
+                        <div class="card grid-2-5 result-card" id="prediction-result-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-square-poll-vertical"></i> Risk Assessment Result</h3>
+                            </div>
+                            <div class="card-body flex-center" id="result-initial-state">
+                                <div class="text-center text-muted">
+                                    <i class="fa-solid fa-calculator huge-icon"></i>
+                                    <p>Enter the customer's attributes on the left and click **Calculate Churn Risk** to generate predictions using the saved Gradient Boosting model.</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Dynamic Result Body -->
+                            <div class="card-body result-body hidden" id="result-active-state">
+                                <div class="risk-gauge-wrapper">
+                                    <div class="risk-probability" id="result-probability">34.5%</div>
+                                    <div class="risk-probability-label">Predicted Churn Probability</div>
+                                </div>
+                                
+                                <div class="result-details">
+                                    <div class="result-detail-row">
+                                        <span class="detail-label">Risk Category:</span>
+                                        <span class="badge" id="result-risk-badge">Medium Risk</span>
+                                    </div>
+                                    <div class="result-detail-row">
+                                        <span class="detail-label">Model Confidence:</span>
+                                        <span class="bold" id="result-confidence">65.5%</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="engineered-features-box">
+                                    <div class="ef-box-title">Engineered Segments</div>
+                                    <div class="ef-grid">
+                                        <div class="ef-item">
+                                            <span class="ef-label">Age Group:</span>
+                                            <span class="ef-val" id="ef-age">30-40</span>
+                                        </div>
+                                        <div class="ef-item">
+                                            <span class="ef-label">Balance Tier:</span>
+                                            <span class="ef-val" id="ef-balance">Medium</span>
+                                        </div>
+                                        <div class="ef-item">
+                                            <span class="ef-label">Value Segment:</span>
+                                            <span class="ef-val" id="ef-value">Medium Value</span>
+                                        </div>
+                                        <div class="ef-item">
+                                            <span class="ef-label">Activity Level:</span>
+                                            <span class="ef-val" id="ef-activity">Inactive</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="recommendations-box">
+                                    <div class="recommendations-title"><i class="fa-solid fa-hand-holding-heart"></i> Recommended Actions</div>
+                                    <ul class="recommendations-list" id="result-recommendations">
+                                        <!-- Populated dynamically -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 5. Business Insights Tab -->
+                <section id="tab-insights" class="tab-panel">
+                    <div class="insights-container" id="insights-list">
+                        <!-- Dynamically populated from /api/insights -->
+                        <div class="text-center" style="padding: 40px 0;">
+                            <i class="fa-solid fa-spinner fa-spin text-muted" style="font-size: 2rem; margin-bottom: 15px;"></i>
+                            <p class="text-muted">Loading business intelligence reports directly from Bank database...</p>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 6. Model Performance Tab -->
+                <section id="tab-performance" class="tab-panel">
+                    <!-- Metrics Table Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-scale-balanced"></i> Model Comparisons & Classification Metrics</h3>
+                        </div>
+                        <div class="card-body table-responsive">
+                            <table class="data-table metrics-table" id="metrics-table">
+                                <thead>
+                                    <tr>
+                                        <th>Algorithm</th>
+                                        <th>Accuracy</th>
+                                        <th>Precision</th>
+                                        <th>Recall</th>
+                                        <th>F1 Score</th>
+                                        <th>ROC AUC</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                            <span class="text-xs text-muted" style="margin-top: 10px; display: inline-block;">* Model selected based on the highest F1 Score to account for the dataset's class imbalance (~20% churn rate).</span>
+                        </div>
+                    </div>
+                    
+                    <div class="performance-charts-layout">
+                        <!-- ROC Curve -->
+                        <div class="card grid-1-2">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-chart-line"></i> Receiver Operating Characteristic (ROC) Curve</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="chart-roc" class="plotly-chart"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Feature Importance -->
+                        <div class="card grid-1-2">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-bars-staggered"></i> Feature Importance (Best Model)</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="chart-importance" class="plotly-chart"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="confusion-matrix-row">
+                        <div class="card full-width">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-border-all"></i> Confusion Matrices</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="cm-tabs">
+                                    <button class="cm-tab-btn active" data-model="Logistic Regression">Logistic Regression</button>
+                                    <button class="cm-tab-btn" data-model="Random Forest">Random Forest</button>
+                                    <button class="cm-tab-btn" data-model="Gradient Boosting">Gradient Boosting</button>
+                                    <button class="cm-tab-btn" data-model="XGBoost">XGBoost</button>
+                                </div>
+                                
+                                <div class="cm-layout">
+                                    <div class="cm-grid">
+                                        <div class="cm-cell bg-light-green border-green">
+                                            <span class="cm-cell-label text-success">True Negative (TN)</span>
+                                            <span class="cm-cell-val bold" id="cm-tn">1540</span>
+                                            <span class="cm-cell-desc text-muted">Predicted Retained / Actually Retained</span>
+                                        </div>
+                                        <div class="cm-cell bg-light-red border-red">
+                                            <span class="cm-cell-label text-danger">False Positive (FP)</span>
+                                            <span class="cm-cell-val bold" id="cm-fp">53</span>
+                                            <span class="cm-cell-desc text-muted">Predicted Churn / Actually Retained</span>
+                                        </div>
+                                        <div class="cm-cell bg-light-red border-red">
+                                            <span class="cm-cell-label text-danger">False Negative (FN)</span>
+                                            <span class="cm-cell-val bold" id="cm-fn">247</span>
+                                            <span class="cm-cell-desc text-muted">Predicted Retained / Actually Churned</span>
+                                        </div>
+                                        <div class="cm-cell bg-light-green border-green">
+                                            <span class="cm-cell-label text-success">True Positive (TP)</span>
+                                            <span class="cm-cell-val bold" id="cm-tp">160</span>
+                                            <span class="cm-cell-desc text-muted">Predicted Churn / Actually Churned</span>
+                                        </div>
+                                    </div>
+                                    <div class="cm-explanation">
+                                        <h4 class="bold text-blue">Classification Matrix Interpretation</h4>
+                                        <p>A confusion matrix reveals where the model makes errors. For a banking churn system:</p>
+                                        <ul>
+                                            <li>**False Negatives (FN)** represent the most costly error: customers predicted to stay who actually left. This means we miss the chance to offer retention programs.</li>
+                                            <li>**False Positives (FP)** represent customers predicted to leave who would have stayed. Outreach to them may cost marketing resources, but helps maintain client relations.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+            </div>
+        </main>
+    </div>
+    
+    <!-- Custom Script -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
